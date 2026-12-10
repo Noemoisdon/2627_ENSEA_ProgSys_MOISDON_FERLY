@@ -3,7 +3,7 @@
 #include <netdb.h>
 #include <stdio.h>
 #include <unistd.h>
-
+#include <stdlib.h>
 
 int main(void){
   const char *wlcm_msg = "Bienvenue dans le Shell ENSEA. \nPour quitter, tapez 'exit'.\n";
@@ -12,5 +12,10 @@ int main(void){
   }
 
 
-
-
+int loop (void){
+  void *message = "exit";
+  if(read(1,message, 4)){
+    return (EXIT_SUCCESS);
+  }
+  return 0;
+}
