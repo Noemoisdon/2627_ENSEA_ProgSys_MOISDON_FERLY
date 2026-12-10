@@ -1,25 +1,36 @@
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netdb.h>
-#include <stdio.h>
-#include <unistd.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
-char line[100];
-char *exit_msg = "exit";
+#define MAX_LEN 100
 
-int main(void){
-  const char *wlcm_msg = "Bienvenue dans le Shell ENSEA. \nPour quitter, tapez 'exit'.\n";
-  write(1,wlcm_msg,sizeof(wlcm_msg));
-  
-  
-  // Boucle de lecture toussa toussa
-  while(1){
-    if(fgets(line,sizeof(line),stdin) == exit_msg){
-      return  EXIT_SUCCESS ;
+static const char *const WELCOME_MSG =
+    "Bienvenue dans le Shell ENSEA. \nPour quitter, tapez 'exit'.\n";
+static const char *const PROMPT_MSG = "enseash % ";
+static const char *const EXIT_CMD = "exit";
+
+int main(void) {
+    char line[MAX_LEN];
+    ssize_t n;
+
+    //afficha messa d'acceuil
+    write(1, WELCOME_MSG, strlen(WELCOME_MSG));
+
+    while (1) {
+        write(1, PROMPT_MSG, strlen(PROMPT_MSG));
+
+        n = read(0, line, sizeof(line) - 1);
+        if (n <= 0) {
+            break;
+        }
+
+        line[n] = '\0';
+        line[strcspn(line, "\n")] = '\0';
+
+        if (strncmp(line, EXIT_CMD, strlen(EXIT_CMD) + 1) == 0) {
+            break;
+        }
     }
-  }
-  return 0;
+
+    return EXIT_SUCCESS;
 }
-
-
