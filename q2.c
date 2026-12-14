@@ -5,16 +5,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-/* maximum string length passed to write_str */
-#define MSG_MAX 256
-/* input buffer capacity for commands */
-#define BUF_SIZE 1024
-/* welcome banner displayed at startup */
-#define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
-/* prompt string before each input */
-#define PROMPT "enseash % "
-/* keyword that terminates the shell */
-#define EXIT_CMD "exit"
+
 
 /* output a null-terminated string to standard output */
 static void write_str(const char *s)

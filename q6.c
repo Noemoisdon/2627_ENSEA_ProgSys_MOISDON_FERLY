@@ -171,6 +171,8 @@ static void run_command(char **argv, struct last_result *res)
     if (pid == 0) {
         execvp(argv[0], argv);
         perror(argv[0]);
+
+        
         _exit(EXIT_FAILURE);
     }
     /* wait for child termination and collect status */

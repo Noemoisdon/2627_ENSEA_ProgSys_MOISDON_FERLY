@@ -4,22 +4,6 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-/* maximum string length passed to write_str */
-#define MSG_MAX 256
-/* input and prompt buffer capacity */
-#define BUF_SIZE 1024
-/* digit buffer capacity for a 64-bit integer plus null byte */
-#define NUM_MAX 21
-/* base ten for decimal formatting */
-#define DECIMAL_BASE 10
-/* welcome banner displayed at startup */
-#define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
-/* farewell message shown when leaving the shell */
-#define BYE_MSG "Bye bye...\n"
-/* base name of the shell prompt */
-#define PROMPT_NAME "enseash"
-/* keyword that terminates the shell */
-#define EXIT_CMD "exit"
 
 /* outcome of the previous command (valid remains 0 until one runs) */
 struct last_result {
