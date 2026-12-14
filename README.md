@@ -15,4 +15,4 @@ Pour ce faire, on code la fonction d'affichage _write_str_ qi nous sera utile pa
 
 
 Q2/
-La deuxième question fait suite 
+La deuxième question fait suite à la première est introduit la gestion d'une communication IHM : il devient possible de quitter le shell en tapant "exit"
