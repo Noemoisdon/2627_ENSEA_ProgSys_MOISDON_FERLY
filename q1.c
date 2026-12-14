@@ -7,8 +7,7 @@
 #define MSG_MAX 256
 /* welcome banner text */
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
-/* shell prompt text */
-#define WELCOME_END "enseash % "
+
 
 /* write a null-terminated string to stdout */
 static void write_str(const char *s)
@@ -18,10 +17,9 @@ static void write_str(const char *s)
         perror("write");
 }
 
-/* print welcome message and prompt then exit */
+/* print welcome message then exit */
 int main(void)
 {
     write_str(WELCOME_MSG);
-    write_str(WELCOME_END);
     return EXIT_SUCCESS;
 }
