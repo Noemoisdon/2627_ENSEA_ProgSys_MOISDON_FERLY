@@ -1,36 +1,27 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
-#define MAX_LEN 100
+/* max message length */
+#define MSG_MAX 256
+/* welcome banner text */
+#define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
+/* shell prompt text */
+#define WELCOME_END "enseash % "
 
-static const char *const WELCOME_MSG =
-    "Bienvenue dans le Shell ENSEA. \nPour quitter, tapez 'exit'.\n";
-static const char *const PROMPT_MSG = "enseash % ";
-static const char *const EXIT_CMD = "exit";
+/* write a null-terminated string to stdout */
+static void write_str(const char *s)
+{
+    /* write bounded string length and report errors */
+    if (write(STDOUT_FILENO, s, strnlen(s, MSG_MAX)) == -1)
+        perror("write");
+}
 
-int main(void) {
-    char line[MAX_LEN];
-    ssize_t n;
-
-    //afficha messa d'acceuil
-    write(1, WELCOME_MSG, strlen(WELCOME_MSG));
-
-    while (1) {
-        write(1, PROMPT_MSG, strlen(PROMPT_MSG));
-
-        n = read(0, line, sizeof(line) - 1);
-        if (n <= 0) {
-            break;
-        }
-
-        line[n] = '\0';
-        line[strcspn(line, "\n")] = '\0';
-
-        if (strncmp(line, EXIT_CMD, strlen(EXIT_CMD) + 1) == 0) {
-            break;
-        }
-    }
-
+/* print welcome message and prompt then exit */
+int main(void)
+{
+    write_str(WELCOME_MSG);
+    write_str(WELCOME_END);
     return EXIT_SUCCESS;
 }
