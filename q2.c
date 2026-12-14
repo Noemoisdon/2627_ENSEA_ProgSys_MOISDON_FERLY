@@ -1,4 +1,3 @@
-/* q2: repl executing simple argument-free commands until "exit" is entered */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
