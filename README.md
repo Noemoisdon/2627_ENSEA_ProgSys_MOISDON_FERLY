@@ -36,7 +36,7 @@ Ici, un premier problème se posa : en premier lieu, le code de la question éta
 On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d` (la fin de flux (n == 0) est explicitement associée à Ctrl+D en entrée interactive)
 
 **Q4/**
-Cette étape consiste à récupérer l'état de fin du processus fils pour afficher dans le prompt le code de retour (`[exit:...]`) ou le numéro de signal (`[sign:...]`) de la commande précédente.
+(Utilisation d'IA) Cette étape consiste à récupérer l'état de fin du processus fils pour afficher dans le prompt le code de retour (`[exit:...]`) ou le numéro de signal (`[sign:...]`) de la commande précédente.
 
 * Structure `last_result` : mémorise si au moins une commande a déjà été exécutée (`valid`) et son état brut de terminaison (`status`).
 * Récupération du statut (`run_simple`): remplace `wait(NULL)` par `waitpid(pid, &res->status, 0)` pour stocker le statut de l'enfant et activer `res->valid = 1`.
