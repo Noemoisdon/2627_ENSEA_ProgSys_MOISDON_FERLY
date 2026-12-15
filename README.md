@@ -33,7 +33,10 @@ Ici, un premier problème se posa : en premier lieu, le code de la question éta
   + Dans le parent, attend la fin de l'enfant avec wait(NULL).
   
 **Q3/**
-On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d` (la fin de flux (n == 0) est explicitement associée à Ctrl+D en entrée interactive)
+On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d` (la fin de flux (n == 0) est explicitement associée à Ctrl+D en entrée interactive).
+
+<img width="821" height="91" alt="image" src="https://github.com/user-attachments/assets/6270f417-e733-4d2e-bbe9-aadd62a8d811" />
+
 
 **Q4/**
 (Utilisation d'IA) Cette étape consiste à récupérer l'état de fin du processus fils pour afficher dans le prompt le code de retour (`[exit:...]`) ou le numéro de signal (`[sign:...]`) de la commande précédente.
@@ -45,37 +48,37 @@ On ajoute ici la gestion de la sortie propre du shell : il devient possible de q
     + Ensuite, inspecte `status` avec les macros POSIX : `WIFEXITED` / `WEXITSTATUS` pour un arrêt normal (`exit:<code>`), ou `WIFSIGNALED` / `WTERMSIG` pour un arrêt par signal (`sign:<num>`).
 * Helpers de formatage (`append_str` et `append_uint`): concatènent les chaînes et convertissent les entiers en décimal sans utiliser `printf`.
 
-**Q5/**
-On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`).
+<img width="772" height="166" alt="image" src="https://github.com/user-attachments/assets/23cb868c-4e41-4c06-8fea-987f5f4b40ef" />
 
-* Les codes de retour et de signal (exit: et sign:)
-  + Le noyau Unix/Linux renvoie un entier status au parent via waitpid lorsque le processus enfant se termine.
-  + WIFEXITED(status) et WEXITSTATUS(status) indiquent une fin normale et retournent le code de sortie (souvent de 0 pour succès à 255, avec 1 ou 2 pour une erreur).
-  + WIFSIGNALED(status) et WTERMSIG(status) indiquent une fin par signal (comme SIGINT avec Ctrl+C, SIGKILL numéro 9 ou SIGSEGV numéro 11) et donnent le numéro du signal.
+**Q5/**
+On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`)..
 * La mesure du temps (clock_gettime et CLOCK_MONOTONIC)
   + struct timespec stocke un instant précis avec tv_sec (secondes) et tv_nsec (nanosecondes).
   + CLOCK_MONOTONIC est une horloge continue sans sauts liés aux réglages d'heure, adaptée à la mesure de durée.
   + elapsed_ms calcule la différence entre start et end, multiplie les secondes par 1000 (MS_PER_SEC) et divise les nanosecondes par 1000000 (NS_PER_MS).
-* La lecture et l'écriture sans printf / fgets
-  + read(STDIN_FILENO, &c, 1) lit un octet à la fois directement sur l'entrée standard (0) pour éviter les effets des tampons de stdio.h avec les pipes ou scripts.
-  + write(STDOUT_FILENO, ...) écrit directement sur la sortie standard (1).
-  + append_str et append_uint construisent le prompt sans snprintf/printf, avec un tampon digits rempli de la fin vers le début pour la base 10.
-* L'exécution d'une commande (fork + execlp + waitpid)
-  + fork() duplique le processus courant (0 dans l'enfant, PID de l'enfant dans le parent, -1 en cas d'erreur).
-  + execlp(cmd, cmd, (char *)NULL) remplace le programme de l'enfant par cmd via le PATH, et en cas d'échec affiche l'erreur avec perror puis quitte immédiatement avec _exit(EXIT_FAILURE).
-  + waitpid(pid, &res->status, 0) bloque le parent jusqu'à la fin de l'enfant ciblé et récupère son état.
-  
+
+  <img width="772" height="120" alt="image" src="https://github.com/user-attachments/assets/a0a0b338-c582-4cd5-b139-0150f81529b1" />
+
 **Q6/**
-La commande ne se limite plus à un seul mot : on découpe la chaîne saisie afin d'exécuter des commandes complexes avec leurs arguments.
+(utilisation IA)La commande ne se limite plus à un seul mot : on découpe la chaîne saisie afin d'exécuter des commandes avec leurs arguments (par exemple `ls -l /tmp`). Pour ce faire, on ajoute le découpage de la ligne sur place (`is_blank` et `tokenize`) et on remplace `execlp` par `execvp` dans `run_command`.
+
+- Découpage de la ligne en arguments (`is_blank` et `tokenize`)
+  + `is_blank` vérifie si un caractère est une espace (`' '`) ou une tabulation (`'\t'`).
+  + `tokenize` découpe la chaîne `line` sur place en remplaçant les séparateurs par `'\0'` et remplit le tableau `tokens` (jusqu'à `MAX_TOKENS - 1` éléments, terminé par `NULL`).
+  + Si `tokenize` retourne `0` (ligne vide ou uniquement des espaces/tabulations), la boucle ignore la ligne et réaffiche le prompt.
+- Exécution avec arguments (`run_command`)
+  + Remplace `run_simple` et `execlp` par `execvp(argv[0], argv)`, qui cherche `argv[0]` dans le `PATH` tout en passant le tableau complet d'arguments et d'options.
+  + Conserve la mesure du temps (`CLOCK_MONOTONIC`) et la récupération du statut (`waitpid`) dans `res`.
+- Boucle principale (`main`)
+  + Déclare `char *tokens[MAX_TOKENS]` et appelle `tokenize(line, tokens, MAX_TOKENS)` avant `run_command(tokens, &last)`.
+<img width="771" height="273" alt="image" src="https://github.com/user-attachments/assets/73f4f3aa-1dff-412a-a118-69dceeaf7da3" />
 
 **Q7/**
-On met en place la gestion des redirections d'entrée (`<`) et de sortie (`>`) vers/depuis des fichiers avant l'exécution de la commande.
+(utilisation IA) On met en place la gestion des redirections d'entrée (`<`) et de sortie (`>`) vers ou depuis des fichiers avant l'exécution de la commande.
 
-**Q8/**
-Cette question porte sur la redirection de type pipe (`|`), permettant d'enchaîner la sortie standard d'une commande vers l'entrée standard d'une autre.
-
-**Q9/**
-Dernière étape du TP, l'exécution en arrière-plan avec `&` :
-* Définition d'une structure de données pour suivre les processus lancés en arrière-plan
-* Utilisation d'un `wait` non-bloquant pour renvoyer le prompt immédiatement (`[1&]`) et notifier la fin des jobs
-* Ajustement de la mesure du temps d'exécution via `wait4`
+- Analyse des redirections (struct command et build_command)
+  + Stocke argv, in_file (après <) et out_file (après >), vérifie la syntaxe et signale enseash: syntax error en cas d'erreur.
+- Redirections dans l'enfant (redirect et exec_command)
+  + Ouvre le fichier via open, redirige STDIN_FILENO ou STDOUT_FILENO avec dup2, ferme le descripteur en trop puis lance execvp.
+- Exécution et boucle (run_command et main)
+  + Transmet struct command à l'enfant tout en conservant la mesure du temps (CLOCK_MONOTONIC), le statut (waitpid), le prompt et la sortie propre.
