@@ -18,10 +18,16 @@ Le but de ce TP était de réaliser un micro-shell (`enseash`) permettant de lan
 La première question n'a pas posé particulièrement de problème, celle-ci consistait à afficher un message d'accueil suivi d'un prompt simple (`enseash %`) :
 <img width="1110" height="57" alt="image" src="https://github.com/user-attachments/assets/d6c04de9-682d-4c53-90b2-614c71bf6717" />
 Pour ce faire, on code la fonction d'affichage `_write_str_` (à base de `write`) qui nous sera utile par la suite.
+* write_str : écrit une chaîne sur la sortie standard (STDOUT_FILENO) via l'appel système write (plafonné à MSG_MAX octets).
 
 **Q2/**
-La deuxième question fait suite à la première et introduit la boucle REPL (*read-eval-print loop*) : lecture de la commande saisie, exécution d'une commande simple sans argument, puis retour au prompt `enseash %`.
+La deuxième question fait suite à la première et introduit la boucle REPL (*read-eval-print loop*) : lecture de la commande saisie, exécution d'une commande simple sans argument, puis retour au prompt `enseash %`. Il devient possible de lancer des commandes simples inclues dans la système telles que "date" ou "fortune". 
 
+<img width="797" height="142" alt="image" src="https://github.com/user-attachments/assets/c2d8cd36-5b55-4fe7-8c97-d10e0af08b4e" />
+
+Ici, un premier problème se posa : en premier lieu, le code de la question était écrit de façon à lire en dur les strings donnés en ligne de commande, ce qui ne permettait pas d'utiliser "date" ou "fortune", ou du moins pas de façon ergonomique. Il a fallu recommencer de façon à ce que le programme analyse les strings donnés.
+
+* read_command : lit une ligne caractère par caractère depuis l'entrée standard (STDIN_FILENO) jusqu'au retour à la ligne (\n) ou à la fin du flux (EOF), puis ajoute \0.
 **Q3/**
 On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d`.
 
