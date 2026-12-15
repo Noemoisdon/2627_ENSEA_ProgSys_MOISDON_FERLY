@@ -47,6 +47,9 @@ On ajoute ici la gestion de la sortie propre du shell : il devient possible de q
 
 **Q5/**
 On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`).
+*Champ `elapsed_ms` dans `struct last_result` : enregistre la durée écoulée en millisecondes aux côtés de `valid` et `status`.
+* **Horloge monotone (`clock_gettime` + `elapsed_ms`)** : mesure l'intervalle entre avant le `fork()` et après `waitpid()` avec `CLOCK_MONOTONIC` (insensible aux changements d'heure système), puis convertit secondes et nanosecondes en millisecondes (`MS_PER_SEC`, `NS_PER_MS`).
+* **Prompt enrichi (`build_prompt`)** : ajoute `|<durée>ms` à l'intérieur des crochets après le code de sortie ou le numéro de signal.
 
 **Q6/**
 La commande ne se limite plus à un seul mot : on découpe la chaîne saisie afin d'exécuter des commandes complexes avec leurs arguments.
