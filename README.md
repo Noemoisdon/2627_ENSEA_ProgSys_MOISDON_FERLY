@@ -47,10 +47,24 @@ On ajoute ici la gestion de la sortie propre du shell : il devient possible de q
 
 **Q5/**
 On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`).
-*Champ `elapsed_ms` dans `struct last_result` : enregistre la durée écoulée en millisecondes aux côtés de `valid` et `status`.
- Horloge (`clock_gettime` + `elapsed_ms`) : mesure l'intervalle entre avant le `fork()` et après `waitpid()` avec `CLOCK_MONOTONIC` (insensible aux changements d'heure système), puis convertit secondes et nanosecondes en millisecondes (`MS_PER_SEC`, `NS_PER_MS`).
-* Prompt amélioré (`build_prompt`): ajoute `|<durée>ms` à l'intérieur des crochets après le code de sortie ou le numéro de signal.
 
+* Les codes de retour et de signal (exit: et sign:)
+  + Le noyau Unix/Linux renvoie un entier status au parent via waitpid lorsque le processus enfant se termine.
+  + WIFEXITED(status) et WEXITSTATUS(status) indiquent une fin normale et retournent le code de sortie (souvent de 0 pour succès à 255, avec 1 ou 2 pour une erreur).
+  + WIFSIGNALED(status) et WTERMSIG(status) indiquent une fin par signal (comme SIGINT avec Ctrl+C, SIGKILL numéro 9 ou SIGSEGV numéro 11) et donnent le numéro du signal.
+* La mesure du temps (clock_gettime et CLOCK_MONOTONIC)
+  + struct timespec stocke un instant précis avec tv_sec (secondes) et tv_nsec (nanosecondes).
+  + CLOCK_MONOTONIC est une horloge continue sans sauts liés aux réglages d'heure, adaptée à la mesure de durée.
+  + elapsed_ms calcule la différence entre start et end, multiplie les secondes par 1000 (MS_PER_SEC) et divise les nanosecondes par 1000000 (NS_PER_MS).
+* La lecture et l'écriture sans printf / fgets
+  + read(STDIN_FILENO, &c, 1) lit un octet à la fois directement sur l'entrée standard (0) pour éviter les effets des tampons de stdio.h avec les pipes ou scripts.
+  + write(STDOUT_FILENO, ...) écrit directement sur la sortie standard (1).
+  + append_str et append_uint construisent le prompt sans snprintf/printf, avec un tampon digits rempli de la fin vers le début pour la base 10.
+* L'exécution d'une commande (fork + execlp + waitpid)
+  + fork() duplique le processus courant (0 dans l'enfant, PID de l'enfant dans le parent, -1 en cas d'erreur).
+  + execlp(cmd, cmd, (char *)NULL) remplace le programme de l'enfant par cmd via le PATH, et en cas d'échec affiche l'erreur avec perror puis quitte immédiatement avec _exit(EXIT_FAILURE).
+  + waitpid(pid, &res->status, 0) bloque le parent jusqu'à la fin de l'enfant ciblé et récupère son état.
+  
 **Q6/**
 La commande ne se limite plus à un seul mot : on découpe la chaîne saisie afin d'exécuter des commandes complexes avec leurs arguments.
 
