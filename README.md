@@ -34,10 +34,17 @@ Ici, un premier problème se posa : en premier lieu, le code de la question éta
   + Dans le parent, attend la fin de l'enfant avec wait(NULL).
   
 **Q3/**
-On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d`.
+On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d` (la fin de flux (n == 0) est explicitement associée à Ctrl+D en entrée interactive)
 
 **Q4/**
 Cette étape consiste à récupérer l'état de fin du processus fils pour afficher dans le prompt le code de retour (`[exit:...]`) ou le numéro de signal (`[sign:...]`) de la commande précédente.
+
+* Structure `last_result` : mémorise si au moins une commande a déjà été exécutée (`valid`) et son état brut de terminaison (`status`).
+* Récupération du statut (`run_simple`): remplace `wait(NULL)` par `waitpid(pid, &res->status, 0)` pour stocker le statut de l'enfant et activer `res->valid = 1`.
+* Construction dynamique du prompt (`build_prompt`) :
+    +Avant la première commande (`valid == 0`), affiche `enseash % `.
+    +Ensuite, inspecte `status` avec les macros POSIX : `WIFEXITED` / `WEXITSTATUS` pour un arrêt normal (`exit:<code>`), ou `WIFSIGNALED` / `WTERMSIG` pour un arrêt par signal (`sign:<num>`).
+* Helpers de formatage (`append_str` et `append_uint`)** : concatènent les chaînes et convertissent les entiers en décimal sans utiliser `printf`.
 
 **Q5/**
 On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`).
