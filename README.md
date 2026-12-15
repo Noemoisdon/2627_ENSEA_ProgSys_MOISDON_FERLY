@@ -1,7 +1,6 @@
 # 2627_ENSEA_ProgSys_MOISDON_FERLY
 
-**OBJECTIFS :
-**
+**OBJECTIFS :**
 Le but de ce TP était de réaliser un micro-shell permettant de lancer des commandes de base, affichant les codes de sorte et les temps d'éxecution des programmes lancés.
 
 
