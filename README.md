@@ -1,17 +1,47 @@
 # 2627_ENSEA_ProgSys_MOISDON_FERLY
 
 **OBJECTIFS :**
-Le but de ce TP était de réaliser un micro-shell permettant de lancer des commandes de base, affichant les codes de sorte et les temps d'éxecution des programmes lancés.
+Le but de ce TP était de réaliser un micro-shell (`enseash`) permettant de lancer des commandes (simples, avec arguments, en arrière-plan), de gérer les redirections et pipes, et d'afficher les codes de sortie (ou signaux) ainsi que les temps d'exécution des programmes lancés.
 
+---
 
-**DEROULE : 
-**
+**CONSIGNES & CONTRAINTES :**
+* Travail en binôme sur un dépôt GitHub public synchronisé et rendu dans les 24h après la fin du TP
+* Code (variables, fonctions, commentaires) rédigé en anglais, sans nombres magiques ni `system()`
+* Éviter `printf` (qui s'accorde mal avec `read` et `write`) et privilégier les fonctions `strn...` de `string.h`
 
-Q1/
-La première question n'a pas posée particulièrement problème, celle ci  consistait à afficher un message d'acceuil des plus simples:
+---
+
+**DEROULE :**
+
+**Q1/**
+La première question n'a pas posé particulièrement de problème, celle-ci consistait à afficher un message d'accueil suivi d'un prompt simple (`enseash %`) :
 <img width="1110" height="57" alt="image" src="https://github.com/user-attachments/assets/d6c04de9-682d-4c53-90b2-614c71bf6717" />
-Pour ce faire, on code la fonction d'affichage _write_str_ qi nous sera utile par la suite.
+Pour ce faire, on code la fonction d'affichage `_write_str_` (à base de `write`) qui nous sera utile par la suite.
 
+**Q2/**
+La deuxième question fait suite à la première et introduit la boucle REPL (*read-eval-print loop*) : lecture de la commande saisie, exécution d'une commande simple sans argument, puis retour au prompt `enseash %`.
 
-Q2/
-La deuxième question fait suite à la première est introduit la gestion d'une communication IHM : il devient possible de quitter le shell en tapant "exit"
+**Q3/**
+On ajoute ici la gestion de la sortie propre du shell : il devient possible de quitter le programme en tapant `"exit"` (avec affichage de `Bye bye...`) ou via un `<ctrl>+d`.
+
+**Q4/**
+Cette étape consiste à récupérer l'état de fin du processus fils pour afficher dans le prompt le code de retour (`[exit:...]`) ou le numéro de signal (`[sign:...]`) de la commande précédente.
+
+**Q5/**
+On intègre la mesure du temps d'exécution de chaque commande grâce à `clock_gettime`, affiché directement dans le prompt à côté du code de sortie ou du signal (par exemple `[exit: 0|10ms]`).
+
+**Q6/**
+La commande ne se limite plus à un seul mot : on découpe la chaîne saisie afin d'exécuter des commandes complexes avec leurs arguments.
+
+**Q7/**
+On met en place la gestion des redirections d'entrée (`<`) et de sortie (`>`) vers/depuis des fichiers avant l'exécution de la commande.
+
+**Q8/**
+Cette question porte sur la redirection de type pipe (`|`), permettant d'enchaîner la sortie standard d'une commande vers l'entrée standard d'une autre.
+
+**Q9/**
+Dernière étape du TP, l'exécution en arrière-plan avec `&` :
+* Définition d'une structure de données pour suivre les processus lancés en arrière-plan
+* Utilisation d'un `wait` non-bloquant pour renvoyer le prompt immédiatement (`[1&]`) et notifier la fin des jobs
+* Ajustement de la mesure du temps d'exécution via `wait4`
