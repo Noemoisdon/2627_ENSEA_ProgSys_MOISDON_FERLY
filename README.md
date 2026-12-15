@@ -28,8 +28,7 @@ La deuxième question fait suite à la première et introduit la boucle REPL (*r
 Ici, un premier problème se posa : en premier lieu, le code de la question était écrit de façon à lire en dur les strings donnés en ligne de commande, ce qui ne permettait pas d'utiliser "date" ou "fortune", ou du moins pas de façon ergonomique. Il a fallu recommencer de façon à ce que le programme analyse les strings donnés.
 
 * read_command : lit une ligne caractère par caractère depuis l'entrée standard (STDIN_FILENO) jusqu'au retour à la ligne (\n) ou à la fin du flux (EOF), puis ajoute \0.
-* run_simple :
-  + Crée un processus enfant avec fork().
+* run_simple :Crée un processus enfant avec fork().
   + Dans l'enfant (pid == 0), remplace le programme en cours par la commande saisie via execlp (en cherchant dans le PATH).
   + Dans le parent, attend la fin de l'enfant avec wait(NULL).
   
